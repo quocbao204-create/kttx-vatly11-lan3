@@ -321,7 +321,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <strong>Cấu trúc đề:</strong> 20 câu Trắc nghiệm (8,0 điểm) + 2 câu Đúng/Sai gồm 8 ý (2,0 điểm). Thời gian làm bài <strong>25 phút</strong>. Hệ thống tự động chia đều 12 mã đề (101 – 112) theo STT và <strong>trộn ngẫu nhiên thứ tự câu hỏi, đáp án</strong> khi vào làm bài.<br />
+            <strong>Cấu trúc đề:</strong> 20 câu Trắc nghiệm (8,0 điểm) + 2 câu Đúng/Sai gồm 8 ý (2,0 điểm). Thời gian làm bài <strong>20 phút</strong>. Hệ thống tự động chia đều 12 mã đề (101 – 112) theo STT và <strong>trộn ngẫu nhiên thứ tự câu hỏi, đáp án</strong> khi vào làm bài.<br />
             <span class="inline-block mt-1 text-rose-700 font-bold">Quy chế chống gian lận: Rời khỏi tab/cửa sổ làm bài lần 1 và lần 2 sẽ bị cảnh báo, đến lần thứ 3 hệ thống tự động nộp bài ngay lập tức.</span>
           </div>
         </div>
@@ -421,7 +421,7 @@
               <circle cx="12" cy="12" r="9" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
             </svg>
-            <span id="timer-display" class="text-sm sm:text-base font-extrabold text-strong tabular-nums">25:00</span>
+            <span id="timer-display" class="text-sm sm:text-base font-extrabold text-strong tabular-nums">20:00</span>
             <span id="timer-status" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-soft text-strong">Đã nộp</span>
           </div>
 
@@ -1955,7 +1955,7 @@
       const STORAGE_EXAM_BAG_KEY = 'vl11_kttx3_exam_bag_v1';
       const STORAGE_SHEETS_URL_KEY = 'vl11_sheets_webapp_url_v1';
       const TEACHER_PASSWORD = '123456';
-      const TOTAL_TIME_SECONDS = 25 * 60; // 25 phút
+      const TOTAL_TIME_SECONDS = 20 * 60; // 20 phút
       const MAX_TAB_LEAVES = 3; // Out tab lần 1 & 2 cảnh báo, lần 3 tự nộp bài
 
       const state = {
@@ -2745,7 +2745,7 @@
         const nextCode = assignRandomExam(state.examCode);
         resetExamState(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(`Đã tạo lượt làm bài mới với Mã đề ${nextCode} (đã trộn câu & đáp án). Đồng hồ 25 phút đã bắt đầu!`, 'info');
+        showToast(`Đã tạo lượt làm bài mới với Mã đề ${nextCode} (đã trộn câu & đáp án). Đồng hồ 20 phút đã bắt đầu!`, 'info');
       });
 
       document.getElementById('btn-switch-student').addEventListener('click', () => {
