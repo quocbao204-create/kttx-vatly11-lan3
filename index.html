@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Kiểm Tra Thường Xuyên Lần 3 - Vật Lý 11</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -297,6 +297,35 @@
       background-color: rgba(38, 46, 51, 0.52);
       backdrop-filter: blur(4px);
     }
+
+    /* Anti-Cheat Screen Shield (Blurs & locks exam during split-screen / violation) */
+    .exam-shielded {
+      filter: blur(16px) !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      transition: filter 0.12s ease;
+    }
+
+    .exam-no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .modal-backdrop-strict {
+      background-color: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(10px);
+    }
+
+    @keyframes modalShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-modal-shake {
+      animation: modalShake 0.34s ease;
+    }
   </style>
 </head>
 <body class="bg-page text-main">
@@ -322,7 +351,7 @@
           </svg>
           <div>
             <strong>Cấu trúc đề:</strong> 20 câu Trắc nghiệm (8,0 điểm) + 2 câu Đúng/Sai gồm 8 ý (2,0 điểm). Thời gian làm bài <strong>20 phút</strong>. Hệ thống tự động chia đều 12 mã đề (101 – 112) theo STT và <strong>trộn ngẫu nhiên thứ tự câu hỏi, đáp án</strong> khi vào làm bài.<br />
-            <span class="inline-block mt-1 text-rose-700 font-bold">Quy chế chống gian lận: Rời khỏi tab/cửa sổ làm bài lần 1 và lần 2 sẽ bị cảnh báo, đến lần thứ 3 hệ thống tự động nộp bài ngay lập tức.</span>
+            <span class="inline-block mt-1 text-rose-700 font-bold">Quy chế chống gian lận: Không rời tab/ứng dụng, không chia đôi màn hình, không mở cửa sổ nổi và giữ toàn màn hình khi làm bài. Vi phạm lần 1–2 sẽ bị khóa màn hình &amp; cảnh báo, đến lần thứ 3 hệ thống tự động nộp bài ngay lập tức.</span>
           </div>
         </div>
 
@@ -482,7 +511,7 @@
             Đã trộn đề
           </span>
           <span id="top-violation-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-page text-main border border-soft">
-            Rời tab: 0 / 3
+            Vi phạm: 0 / 3
           </span>
           <span id="top-answered-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-soft text-strong">
             Đã làm: 0 / 22
@@ -688,23 +717,27 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: TAB LEAVE WARNING / AUTO-SUBMIT ==================== -->
-  <div id="modal-tab-warning" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-card w-full max-w-md rounded-2xl card-shadow overflow-hidden border-2 border-accent">
+  <!-- ==================== MODAL: ANTI-CHEAT WARNING / SPLIT-SCREEN LOCK / AUTO-SUBMIT ==================== -->
+  <div id="modal-tab-warning" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop-strict">
+    <div id="tab-warning-card" class="bg-card w-full max-w-md rounded-2xl card-shadow overflow-hidden border-2 border-accent">
       <div id="tab-warning-header" class="bg-amber-500 px-6 py-4 flex items-center gap-3 text-white">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
-        <h3 id="tab-warning-title" class="text-base font-extrabold">Cảnh báo rời khỏi tab</h3>
+        <h3 id="tab-warning-title" class="text-base font-extrabold">Cảnh báo gian lận</h3>
       </div>
       <div class="p-6 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="tab-warning-badge" class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
             Vi phạm lần 1 / 3
+          </span>
+          <span id="tab-warning-reason-tag" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+            Chia đôi màn hình
           </span>
         </div>
         <p id="tab-warning-message" class="text-sm text-strong font-semibold leading-relaxed"></p>
         <div id="tab-warning-detail" class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs font-semibold text-amber-900 leading-relaxed"></div>
+        <div id="tab-warning-lock-error" class="hidden bg-rose-50 border border-rose-400 rounded-xl p-3 text-xs font-bold text-rose-700 leading-relaxed"></div>
         <div class="pt-1">
           <button id="btn-ack-tab-warning" type="button" class="btn-primary w-full py-3 rounded-xl text-sm">
             Tôi đã hiểu, tiếp tục làm bài
@@ -837,7 +870,7 @@
                   <th class="py-3 px-3">Điểm (10)</th>
                   <th class="py-3 px-3">Phần I</th>
                   <th class="py-3 px-3">Phần II</th>
-                  <th class="py-3 px-3">Rời tab</th>
+                  <th class="py-3 px-3">Vi phạm</th>
                   <th class="py-3 px-3">Thời gian nộp</th>
                 </tr>
               </thead>
@@ -1976,9 +2009,20 @@
         activeQuestionId: 1,
         teacherUnlocked: false,
         tabLeaveCount: 0,
+        violationLog: [],
         isAwayFromTab: false,
+        isViolationLocked: false,
+        isSplitScreenActive: false,
+        activeViolationReason: null,
         lastTabLeaveTime: 0,
         examStartTimestamp: 0,
+        hasEnteredFullscreen: false,
+        suppressFullscreenViolation: false,
+        lastOrientationChangeTime: 0,
+        lastKnownOrientation: '',
+        maxViewportByOrient: {},
+        proctorWatchdogInterval: null,
+        startupVerifyTimers: [],
         submitReason: 'manual'
       };
 
@@ -2048,29 +2092,294 @@
         state.studentClass = inputClass.value.trim().toUpperCase();
         state.studentStt = parseInt(inputStt.value, 10);
 
+        // Đóng bàn phím ảo trên điện thoại trước khi đo kích thước màn hình
+        inputName.blur();
+        inputClass.blur();
+        inputStt.blur();
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
         const code = assignRandomExam();
 
         loginScreen.classList.add('hidden');
         dashboard.classList.remove('hidden');
 
         resetExamState(true);
+        // Yêu cầu Toàn màn hình ngay trong thao tác nhấn nút (hỗ trợ Android Chrome/Edge/Samsung Internet & Desktop)
+        enterFullscreenSafe();
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(`Chào mừng ${state.studentName} (STT ${state.studentStt} - ${state.studentClass})! Bạn nhận Mã đề ${code} (đã trộn câu & đáp án). Lưu ý: Rời tab ${MAX_TAB_LEAVES} lần sẽ tự động nộp bài!`, 'success');
+        showToast(`Chào mừng ${state.studentName} (STT ${state.studentStt} - ${state.studentClass})! Bạn nhận Mã đề ${code} (đã trộn câu & đáp án). Lưu ý: Không rời tab hoặc chia đôi màn hình (${MAX_TAB_LEAVES} lần vi phạm sẽ tự nộp bài)!`, 'success');
       });
 
       // =========================================================================
-      // 3B. ANTI-TAB-LEAVE MONITORING (WARNING AT 1-2, AUTO-SUBMIT AT 3)
+      // 3B. ANTI-CHEAT MONITORING (TAB LEAVE + ANDROID SPLIT-SCREEN + FLOATING WINDOW + FULLSCREEN)
       // =========================================================================
       const modalTabWarning = document.getElementById('modal-tab-warning');
+      const tabWarningCard = document.getElementById('tab-warning-card');
+      const tabWarningLockError = document.getElementById('tab-warning-lock-error');
+      const tabWarningReasonTag = document.getElementById('tab-warning-reason-tag');
 
-      document.getElementById('btn-ack-tab-warning').addEventListener('click', () => {
-        modalTabWarning.classList.add('hidden');
-      });
+      const VIOLATION_META = {
+        pre_split: {
+          tag: 'Chia đôi màn hình / Thu nhỏ',
+          shortLabel: 'Chia đôi màn hình',
+          title: 'Không thể làm bài ở chế độ chia đôi màn hình',
+          message: 'Hệ thống phát hiện trình duyệt đang mở ở chế độ chia đôi màn hình, cửa sổ nổi hoặc bị thu nhỏ. Bạn phải tắt chia đôi màn hình và mở toàn màn hình trình duyệt để xem đề và làm bài!',
+          btnText: 'Đã thoát chia đôi — Mở toàn màn hình & Làm bài'
+        },
+        split_screen: {
+          tag: 'Chia đôi màn hình / Cửa sổ nổi',
+          shortLabel: 'Chia đôi màn hình',
+          title: 'Phát hiện chia đôi màn hình / thu nhỏ cửa sổ',
+          message: 'Hệ thống phát hiện màn hình làm bài vừa bị chia đôi, mở ở dạng cửa sổ nổi (pop-up) hoặc bị thu nhỏ bất thường. Đề thi đã được tạm khóa cho đến khi bạn mở lại toàn màn hình!',
+          btnText: 'Đã thoát chia đôi — Kiểm tra & Tiếp tục làm bài'
+        },
+        fullscreen_exit: {
+          tag: 'Thoát toàn màn hình',
+          shortLabel: 'Thoát toàn màn hình',
+          title: 'Phát hiện thoát chế độ toàn màn hình',
+          message: 'Bạn vừa thoát khỏi chế độ toàn màn hình trong lúc làm bài kiểm tra. Vui lòng bật lại toàn màn hình để tiếp tục làm bài!',
+          btnText: 'Bật lại Toàn màn hình & Tiếp tục làm bài'
+        },
+        focus_loss: {
+          tag: 'Chuyển ứng dụng / Cửa sổ nổi',
+          shortLabel: 'Mất tiêu điểm',
+          title: 'Phát hiện tương tác ngoài cửa sổ làm bài',
+          message: 'Hệ thống phát hiện bạn vừa chạm sang ứng dụng khác, cửa sổ nổi (Messenger/ChatGPT/Ghi chú...) hoặc thanh hệ thống. Vui lòng đóng cửa sổ phụ và tập trung làm bài!',
+          btnText: 'Tôi đã hiểu, tiếp tục làm bài'
+        },
+        tab_leave: {
+          tag: 'Rời khỏi tab / ứng dụng',
+          shortLabel: 'Rời tab/ứng dụng',
+          title: 'Cảnh báo rời khỏi tab làm bài',
+          message: 'Hệ thống phát hiện bạn vừa chuyển sang tab khác hoặc rời khỏi ứng dụng trình duyệt. Vui lòng quay lại và giữ nguyên màn hình làm bài!',
+          btnText: 'Tôi đã hiểu, tiếp tục làm bài'
+        }
+      };
+
+      function isTeacherModalOpen() {
+        const el = document.getElementById('modal-teacher');
+        return Boolean(el && !el.classList.contains('hidden'));
+      }
+
+      function isTextInputFocused() {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+      }
+
+      function isMobileOrTouchDevice() {
+        const uaMobile = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk/i.test(navigator.userAgent || '');
+        const touchSmall = (navigator.maxTouchPoints || 0) > 0 && Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 950;
+        return uaMobile || touchSmall;
+      }
+
+      function isAndroidDevice() {
+        return /Android/i.test(navigator.userAgent || '');
+      }
+
+      function getDeviceOrientation() {
+        if (window.screen && window.screen.orientation && window.screen.orientation.type) {
+          return window.screen.orientation.type.startsWith('landscape') ? 'landscape' : 'portrait';
+        }
+        if (typeof window.orientation === 'number') {
+          return Math.abs(window.orientation) === 90 ? 'landscape' : 'portrait';
+        }
+        const sw = window.screen ? window.screen.width : window.innerWidth;
+        const sh = window.screen ? window.screen.height : window.innerHeight;
+        return sw > sh ? 'landscape' : 'portrait';
+      }
+
+      function isFullscreenSupported() {
+        const root = document.documentElement;
+        return Boolean(
+          document.fullscreenEnabled ||
+          document.webkitFullscreenEnabled ||
+          (root && (root.requestFullscreen || root.webkitRequestFullscreen))
+        );
+      }
+
+      function isFullscreenActive() {
+        return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function enterFullscreenSafe() {
+        try {
+          if (isFullscreenActive()) {
+            state.hasEnteredFullscreen = true;
+            return Promise.resolve(true);
+          }
+          const root = document.documentElement;
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (!req) return Promise.resolve(false);
+
+          let p;
+          try {
+            p = req.call(root, { navigationUI: 'hide' });
+          } catch (_) {
+            p = req.call(root);
+          }
+          if (p && typeof p.then === 'function') {
+            return p.then(() => {
+              state.hasEnteredFullscreen = true;
+              return true;
+            }).catch(() => false);
+          }
+          return Promise.resolve(isFullscreenActive());
+        } catch (e) {
+          return Promise.resolve(false);
+        }
+      }
+
+      function exitFullscreenSafe() {
+        try {
+          if (!isFullscreenActive()) return;
+          state.suppressFullscreenViolation = true;
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) {
+            const p = ex.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+          setTimeout(() => { state.suppressFullscreenViolation = false; }, 600);
+        } catch (e) {
+          state.suppressFullscreenViolation = false;
+        }
+      }
+
+      function setExamShield(locked) {
+        if (!dashboard) return;
+        if (locked) {
+          dashboard.classList.add('exam-shielded');
+        } else {
+          dashboard.classList.remove('exam-shielded');
+        }
+      }
+
+      function setExamCopyProtection(active) {
+        const sec = document.getElementById('section-exam-questions');
+        if (!sec) return;
+        if (active) {
+          sec.classList.add('exam-no-select');
+        } else {
+          sec.classList.remove('exam-no-select');
+        }
+      }
+
+      // Phát hiện chia đôi màn hình / cửa sổ nổi trên Android (hỗ trợ cả Chrome, Samsung Internet, Zalo WebView, Desktop Site mode)
+      function detectSplitScreen() {
+        if (isTextInputFocused()) return { isSplit: false, reason: '' };
+
+        const scrW = (window.screen && window.screen.width) || 0;
+        const scrH = (window.screen && window.screen.height) || 0;
+        const availW = (window.screen && window.screen.availWidth) || scrW;
+        const availH = (window.screen && window.screen.availHeight) || scrH;
+        const rawW = window.innerWidth || 0;
+        const rawH = window.innerHeight || 0;
+        const outW = window.outerWidth || rawW;
+        const outH = window.outerHeight || rawH;
+
+        if (!scrW || !scrH || !rawW || !rawH) return { isSplit: false, reason: '' };
+
+        const scrShort = Math.min(scrW, scrH);
+        const scrLong = Math.max(scrW, scrH);
+        const orient = getDeviceOrientation();
+        const isMobile = isMobileOrTouchDevice();
+
+        // Xử lý trường hợp học sinh bật "Trang web cho máy tính" (Desktop site) trên Chrome Android
+        const expectedW0 = orient === 'portrait' ? scrShort : scrLong;
+        const isDesktopSiteOnMobile = isMobile && expectedW0 > 0 && rawW > expectedW0 * 1.15 && outW > 0 && outH > 0;
+        const effW = isDesktopSiteOnMobile ? outW : rawW;
+        const effH = isDesktopSiteOnMobile ? outH : rawH;
+
+        if (isMobile) {
+          const expectedW = orient === 'portrait' ? scrShort : scrLong;
+          const expectedH = orient === 'portrait' ? scrLong : scrShort;
+          const widthRatio = expectedW > 0 ? effW / expectedW : 1;
+          const heightRatio = expectedH > 0 ? effH / expectedH : 1;
+
+          // Lớp A: Chia đôi màn hình theo chiều dọc (Portrait top/bottom) hoặc cửa sổ nổi
+          if (orient === 'portrait' && (heightRatio < 0.70 || widthRatio < 0.82)) {
+            return { isSplit: true, reason: 'portrait_ratio' };
+          }
+
+          // Lớp B: Chia đôi màn hình theo chiều ngang (Landscape left/right) hoặc cửa sổ nổi
+          if (orient === 'landscape' && (widthRatio < 0.75 || heightRatio < 0.56)) {
+            return { isSplit: true, reason: 'landscape_ratio' };
+          }
+
+          // Lớp C: Một số máy Android 13/14/15 (Samsung One UI, Xiaomi HyperOS...) thu nhỏ luôn window.screen khi chia đôi màn hình
+          // Mọi điện thoại thông minh đều có cạnh dài >= 568 CSS px và tỉ lệ khung hình >= 1.65 (16:9 đến 21:9)
+          const isLikelyPhone = (isAndroidDevice() || !/iPad/i.test(navigator.userAgent || '')) && scrShort <= 520;
+          if (isLikelyPhone) {
+            const screenAspect = scrShort > 0 ? scrLong / scrShort : 2;
+            if (scrLong < 550 || screenAspect < 1.52) {
+              return { isSplit: true, reason: 'oem_shrunk_screen' };
+            }
+          }
+
+          // Lớp D: Sụt giảm đột ngột kích thước viewport so với mốc bình thường trong cùng hướng xoay
+          const baseline = state.maxViewportByOrient[orient];
+          if (baseline && baseline.w > 0 && baseline.h > 0) {
+            const refW = Math.min(baseline.w, expectedW * 0.96);
+            const refH = Math.min(baseline.h, expectedH * 0.90);
+            const minWRatio = orient === 'portrait' ? 0.82 : 0.78;
+            const minHRatio = orient === 'portrait' ? 0.72 : 0.60;
+            if (effW < refW * minWRatio || effH < refH * minHRatio) {
+              return { isSplit: true, reason: 'baseline_drop' };
+            }
+          }
+
+          return { isSplit: false, reason: '' };
+        }
+
+        // Máy tính / Laptop: phát hiện chia đôi cửa sổ (Snap nửa màn hình) hoặc thu nhỏ mạnh khi đang thi
+        if (!isFullscreenActive()) {
+          if ((availW >= 900 && outW < availW * 0.62) || (availH >= 600 && outH < availH * 0.62)) {
+            return { isSplit: true, reason: 'desktop_split' };
+          }
+          const baseline = state.maxViewportByOrient[orient];
+          if (baseline && baseline.w > 0 && baseline.h > 0) {
+            if (effW < baseline.w * 0.72 || effH < baseline.h * 0.70) {
+              return { isSplit: true, reason: 'desktop_shrink' };
+            }
+          }
+        }
+
+        return { isSplit: false, reason: '' };
+      }
+
+      function recordViewportBaseline() {
+        if (isTextInputFocused()) return;
+        const check = detectSplitScreen();
+        if (check.isSplit) return;
+
+        const orient = getDeviceOrientation();
+        const scrW0 = (window.screen && window.screen.width) || 0;
+        const scrH0 = (window.screen && window.screen.height) || 0;
+        const expectedW0 = orient === 'portrait' ? Math.min(scrW0, scrH0) : Math.max(scrW0, scrH0);
+        const isDesktopSiteOnMobile = isMobileOrTouchDevice() && expectedW0 > 0 && window.innerWidth > expectedW0 * 1.15 && window.outerWidth > 0 && window.outerHeight > 0;
+        const w = isDesktopSiteOnMobile ? window.outerWidth : window.innerWidth;
+        const h = isDesktopSiteOnMobile ? window.outerHeight : window.innerHeight;
+        if (!w || !h) return;
+
+        const prev = state.maxViewportByOrient[orient];
+        if (!prev) {
+          state.maxViewportByOrient[orient] = { w, h };
+        } else {
+          state.maxViewportByOrient[orient] = {
+            w: Math.max(prev.w, w),
+            h: Math.max(prev.h, h)
+          };
+        }
+      }
 
       function updateTabViolationBadge() {
         const badge = document.getElementById('top-violation-badge');
         if (!badge) return;
-        badge.textContent = `Rời tab: ${state.tabLeaveCount} / ${MAX_TAB_LEAVES}`;
+        badge.textContent = `Vi phạm: ${state.tabLeaveCount} / ${MAX_TAB_LEAVES}`;
         if (state.tabLeaveCount === 0) {
           badge.className = 'text-xs font-extrabold px-3 py-1.5 rounded-xl bg-page text-main border border-soft';
         } else if (state.tabLeaveCount < MAX_TAB_LEAVES) {
@@ -2080,7 +2389,14 @@
         }
       }
 
-      function showTabWarningModal(isAutoSubmit) {
+      function shakeWarningModal() {
+        if (!tabWarningCard) return;
+        tabWarningCard.classList.remove('animate-modal-shake');
+        void tabWarningCard.offsetWidth;
+        tabWarningCard.classList.add('animate-modal-shake');
+      }
+
+      function showTabWarningModal(isAutoSubmit, reasonType = 'tab_leave') {
         const header = document.getElementById('tab-warning-header');
         const title = document.getElementById('tab-warning-title');
         const badge = document.getElementById('tab-warning-badge');
@@ -2088,79 +2404,334 @@
         const detail = document.getElementById('tab-warning-detail');
         const btn = document.getElementById('btn-ack-tab-warning');
 
+        const meta = VIOLATION_META[reasonType] || VIOLATION_META.tab_leave;
+        if (tabWarningLockError) {
+          tabWarningLockError.classList.add('hidden');
+          tabWarningLockError.textContent = '';
+        }
+        if (tabWarningReasonTag) {
+          tabWarningReasonTag.textContent = meta.tag;
+          tabWarningReasonTag.classList.remove('hidden');
+        }
+
         if (isAutoSubmit) {
+          setExamShield(false);
           header.className = 'bg-rose-600 px-6 py-4 flex items-center gap-3 text-white';
           title.textContent = `Tự động nộp bài — Vi phạm lần ${state.tabLeaveCount}/${MAX_TAB_LEAVES}`;
           badge.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
-          badge.textContent = `Đã rời khỏi tab ${state.tabLeaveCount} / ${MAX_TAB_LEAVES} lần`;
-          message.textContent = `Bạn đã rời khỏi tab hoặc cửa sổ làm bài ${MAX_TAB_LEAVES} lần. Theo quy chế kiểm tra, hệ thống đã tự động khóa bài và nộp kết quả hiện tại của bạn.`;
+          badge.textContent = `Đã vi phạm ${state.tabLeaveCount} / ${MAX_TAB_LEAVES} lần`;
+          const summaryReasons = state.violationLog.length > 0 ? ` (${state.violationLog.join(', ')})` : '';
+          message.textContent = `Bạn đã vi phạm quy chế chống gian lận ${MAX_TAB_LEAVES} lần${summaryReasons}. Hệ thống đã tự động khóa bài và nộp kết quả hiện tại của bạn.`;
           detail.className = 'bg-rose-50 border border-rose-300 rounded-xl p-3.5 text-xs font-semibold text-rose-800 leading-relaxed';
-          detail.textContent = 'Số lần rời tab và hình thức tự nộp bài đã được ghi nhận vào bảng điểm gửi cho giáo viên.';
+          detail.textContent = 'Số lần vi phạm, lý do vi phạm và hình thức tự nộp bài đã được ghi nhận vào bảng điểm gửi cho giáo viên.';
           btn.textContent = 'Xem kết quả bài làm';
           btn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold w-full py-3 rounded-xl text-sm transition';
+        } else if (reasonType === 'pre_split') {
+          state.isViolationLocked = true;
+          state.activeViolationReason = 'pre_split';
+          setExamShield(true);
+          header.className = 'bg-rose-600 px-6 py-4 flex items-center gap-3 text-white';
+          title.textContent = meta.title;
+          badge.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
+          badge.textContent = `Đang khóa màn hình • Vi phạm: ${state.tabLeaveCount} / ${MAX_TAB_LEAVES}`;
+          message.textContent = meta.message;
+          detail.className = 'bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs font-semibold text-amber-900 leading-relaxed';
+          detail.textContent = 'Hướng dẫn trên Android: Kéo thanh chia màn hình ra hết mép trên/dưới để đóng ứng dụng còn lại và mở trình duyệt toàn màn hình, sau đó nhấn nút bên dưới.';
+          btn.textContent = meta.btnText;
+          btn.className = 'btn-primary w-full py-3 rounded-xl text-sm';
         } else {
+          state.isViolationLocked = true;
+          state.activeViolationReason = reasonType;
+          setExamShield(true);
           const remaining = MAX_TAB_LEAVES - state.tabLeaveCount;
-          header.className = 'bg-amber-500 px-6 py-4 flex items-center gap-3 text-white';
-          title.textContent = `Cảnh báo rời khỏi tab (Lần ${state.tabLeaveCount}/${MAX_TAB_LEAVES})`;
+          header.className = reasonType === 'split_screen'
+            ? 'bg-rose-600 px-6 py-4 flex items-center gap-3 text-white'
+            : 'bg-amber-500 px-6 py-4 flex items-center gap-3 text-white';
+          title.textContent = `${meta.title} (${state.tabLeaveCount}/${MAX_TAB_LEAVES})`;
           badge.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
           badge.textContent = `Cảnh báo vi phạm lần ${state.tabLeaveCount} / ${MAX_TAB_LEAVES}`;
-          message.textContent = 'Hệ thống phát hiện bạn vừa chuyển sang tab khác hoặc rời khỏi cửa sổ làm bài kiểm tra. Vui lòng quay lại và giữ nguyên màn hình làm bài!';
+          message.textContent = meta.message;
           detail.className = 'bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs font-semibold text-amber-900 leading-relaxed';
           detail.textContent = remaining === 1
-            ? `Cảnh báo cuối cùng: Nếu bạn rời khỏi tab thêm 1 lần nữa (lần thứ ${MAX_TAB_LEAVES}), hệ thống sẽ TỰ ĐỘNG NỘP BÀI ngay lập tức!`
-            : `Lưu ý quan trọng: Nếu bạn tiếp tục rời khỏi tab đến lần thứ ${MAX_TAB_LEAVES} (còn ${remaining} lần nữa), hệ thống sẽ TỰ ĐỘNG NỘP BÀI ngay lập tức!`;
-          btn.textContent = 'Tôi đã hiểu, tiếp tục làm bài';
+            ? `Cảnh báo cuối cùng: Nếu bạn tiếp tục rời tab, chia đôi màn hình hoặc mở cửa sổ nổi thêm 1 lần nữa (lần thứ ${MAX_TAB_LEAVES}), hệ thống sẽ TỰ ĐỘNG NỘP BÀI ngay lập tức!`
+            : `Lưu ý quan trọng: Nếu bạn tiếp tục vi phạm đến lần thứ ${MAX_TAB_LEAVES} (còn ${remaining} lần nữa), hệ thống sẽ TỰ ĐỘNG NỘP BÀI ngay lập tức!`;
+          btn.textContent = meta.btnText;
           btn.className = 'btn-primary w-full py-3 rounded-xl text-sm';
         }
         modalTabWarning.classList.remove('hidden');
       }
 
-      function handleTabLeave() {
+      document.getElementById('btn-ack-tab-warning').addEventListener('click', () => {
+        if (state.submitted) {
+          modalTabWarning.classList.add('hidden');
+          setExamShield(false);
+          return;
+        }
+
+        // Kiểm tra lại xem học sinh đã thực sự thoát chia đôi màn hình chưa
+        const splitCheck = detectSplitScreen();
+        if (splitCheck.isSplit) {
+          tabWarningLockError.textContent = 'Màn hình vẫn đang ở chế độ chia đôi / thu nhỏ! Hãy tắt hoàn toàn ứng dụng chia đôi để trình duyệt chiếm toàn bộ màn hình rồi bấm lại.';
+          tabWarningLockError.classList.remove('hidden');
+          shakeWarningModal();
+          return;
+        }
+
+        const unlockExam = () => {
+          const recheck = detectSplitScreen();
+          if (recheck.isSplit) {
+            tabWarningLockError.textContent = 'Màn hình vẫn đang bị chia đôi! Vui lòng thoát chế độ chia đôi màn hình trước khi tiếp tục.';
+            tabWarningLockError.classList.remove('hidden');
+            shakeWarningModal();
+            return;
+          }
+          state.isViolationLocked = false;
+          state.isAwayFromTab = false;
+          state.isSplitScreenActive = false;
+          state.activeViolationReason = null;
+          tabWarningLockError.classList.add('hidden');
+          modalTabWarning.classList.add('hidden');
+          setExamShield(false);
+          recordViewportBaseline();
+        };
+
+        // Nếu thiết bị hỗ trợ Fullscreen và đang bị thoát Fullscreen, yêu cầu vào lại Fullscreen trong thao tác nhấn nút
+        if (state.hasEnteredFullscreen && !isFullscreenActive()) {
+          enterFullscreenSafe().then(() => {
+            setTimeout(unlockExam, 150);
+          });
+        } else if (state.activeViolationReason === 'pre_split' || state.activeViolationReason === 'split_screen') {
+          enterFullscreenSafe().then(() => {
+            setTimeout(unlockExam, 150);
+          });
+        } else {
+          unlockExam();
+        }
+      });
+
+      function registerViolation(reasonType = 'tab_leave') {
         if (!state.examStarted || state.submitted) return;
-        const teacherModalEl = document.getElementById('modal-teacher');
-        if (teacherModalEl && !teacherModalEl.classList.contains('hidden')) return;
+        if (isTeacherModalOpen()) return;
 
         const now = Date.now();
-        if (now - state.examStartTimestamp < 600) return;
-        if (state.isAwayFromTab) return;
-        if (now - state.lastTabLeaveTime < 800) return;
+        if (now - state.examStartTimestamp < 900) return;
+
+        const isSplitReason = reasonType === 'split_screen';
+        const meta = VIOLATION_META[reasonType] || VIOLATION_META.tab_leave;
+
+        // Nếu đang bị khóa sẵn hoặc sự kiện đến dồn dập trong 1.5 giây (VD: blur + resize + fullscreenchange cùng lúc)
+        // thì KHÔNG cộng dồn 2 lần, nhưng nâng cấp ngay giao diện khóa nếu phát hiện chia đôi màn hình!
+        if (state.isViolationLocked || (now - state.lastTabLeaveTime < 1500)) {
+          if (isSplitReason) {
+            state.isSplitScreenActive = true;
+            if (state.activeViolationReason !== 'split_screen' && state.activeViolationReason !== 'pre_split') {
+              if (state.violationLog.length > 0) {
+                state.violationLog[state.violationLog.length - 1] = meta.shortLabel;
+              }
+              showTabWarningModal(false, 'split_screen');
+            }
+          }
+          setExamShield(true);
+          return;
+        }
+
+        if (state.isAwayFromTab && !isSplitReason && reasonType !== 'fullscreen_exit') return;
 
         state.isAwayFromTab = true;
+        if (isSplitReason) state.isSplitScreenActive = true;
         state.lastTabLeaveTime = now;
         state.tabLeaveCount += 1;
+        state.violationLog.push(meta.shortLabel);
         updateTabViolationBadge();
 
         if (state.tabLeaveCount >= MAX_TAB_LEAVES) {
           modalConfirmSubmit.classList.add('hidden');
-          showToast(`Rời khỏi tab lần thứ ${MAX_TAB_LEAVES}! Hệ thống đã tự động nộp bài.`, 'warning');
+          showToast(`Vi phạm lần thứ ${MAX_TAB_LEAVES} (${meta.shortLabel})! Hệ thống đã tự động nộp bài.`, 'warning');
           gradeAndSubmitExam('tab_violation');
-          showTabWarningModal(true);
+          showTabWarningModal(true, reasonType);
         } else {
-          showToast(`Cảnh báo lần ${state.tabLeaveCount}/${MAX_TAB_LEAVES}: Không được rời khỏi tab làm bài!`, 'warning');
-          showTabWarningModal(false);
+          showToast(`Cảnh báo lần ${state.tabLeaveCount}/${MAX_TAB_LEAVES}: ${meta.tag}!`, 'warning');
+          showTabWarningModal(false, reasonType);
         }
       }
 
+      function checkScreenIntegrity(options = {}) {
+        const { isInitialCheck = false } = options;
+        if (!state.examStarted || state.submitted) return;
+        if (isTeacherModalOpen()) return;
+
+        const now = Date.now();
+        // Bỏ qua ngắn khi người dùng vừa xoay màn hình (đợi trình duyệt cập nhật kích thước)
+        if (!isInitialCheck && now - state.lastOrientationChangeTime < 850) return;
+
+        const splitCheck = detectSplitScreen();
+        if (splitCheck.isSplit) {
+          state.isSplitScreenActive = true;
+          if (isInitialCheck) {
+            // Học sinh đã chia đôi màn hình từ TRƯỚC khi nhấn "Bắt đầu làm bài": khóa đề ngay lập tức
+            showTabWarningModal(false, 'pre_split');
+          } else {
+            registerViolation('split_screen');
+          }
+          return;
+        }
+
+        // Màn hình hiện bình thường (không chia đôi)
+        state.isSplitScreenActive = false;
+        if (isInitialCheck && !state.isViolationLocked) {
+          setExamShield(false);
+        }
+        recordViewportBaseline();
+
+        // Nếu đang hiển thị modal khóa do chia đôi mà học sinh vừa thoát chia đôi, ẩn dòng báo lỗi
+        if (state.isViolationLocked && tabWarningLockError && !tabWarningLockError.classList.contains('hidden')) {
+          tabWarningLockError.classList.add('hidden');
+        }
+      }
+
+      function stopProctorWatchdog() {
+        if (state.proctorWatchdogInterval) {
+          clearInterval(state.proctorWatchdogInterval);
+          state.proctorWatchdogInterval = null;
+        }
+        if (state.startupVerifyTimers && state.startupVerifyTimers.length > 0) {
+          state.startupVerifyTimers.forEach(t => clearTimeout(t));
+          state.startupVerifyTimers = [];
+        }
+      }
+
+      function startProctorWatchdog() {
+        stopProctorWatchdog();
+        state.lastKnownOrientation = getDeviceOrientation();
+        state.maxViewportByOrient = {};
+
+        // Nếu ngay lúc nhấn Bắt đầu thấy kích thước nhỏ (có thể bàn phím ảo đang đóng HOẶC đã chia đôi từ trước),
+        // tạm làm mờ đề 550ms để chống nhìn trộm câu 1 rồi kiểm tra lại khi bàn phím đã hạ xuống hẳn
+        const initialCheck = detectSplitScreen();
+        if (initialCheck.isSplit) {
+          setExamShield(true);
+        } else {
+          recordViewportBaseline();
+        }
+
+        const t1 = setTimeout(() => checkScreenIntegrity({ isInitialCheck: true }), 550);
+        const t2 = setTimeout(() => checkScreenIntegrity({ isInitialCheck: true }), 1150);
+        state.startupVerifyTimers = [t1, t2];
+
+        // Watchdog định kỳ 500ms: bắt chia đôi màn hình trên Android (kể cả khi resize bị trễ) và cửa sổ nổi (mất hasFocus)
+        state.proctorWatchdogInterval = setInterval(() => {
+          if (!state.examStarted || state.submitted) {
+            stopProctorWatchdog();
+            return;
+          }
+          if (isTeacherModalOpen()) return;
+
+          const now = Date.now();
+          if (now - state.examStartTimestamp < 1200) return;
+
+          // 1. Kiểm tra xoay màn hình
+          const curOrient = getDeviceOrientation();
+          if (curOrient !== state.lastKnownOrientation) {
+            state.lastKnownOrientation = curOrient;
+            state.lastOrientationChangeTime = now;
+            return;
+          }
+
+          // 2. Kiểm tra chia đôi màn hình / cửa sổ nổi qua hình học viewport
+          checkScreenIntegrity({ isInitialCheck: false });
+
+          // 3. Kiểm tra mất tiêu điểm (bắt trường hợp mở cửa sổ nổi ChatGPT/Zalo/Ghi chú trên Android mà không kích hoạt visibilitychange)
+          if (!state.isViolationLocked && !document.hidden && typeof document.hasFocus === 'function' && !document.hasFocus()) {
+            registerViolation('focus_loss');
+          }
+        }, 500);
+      }
+
       function handleTabReturn() {
-        if (state.isAwayFromTab) {
+        if (state.isAwayFromTab && !state.isViolationLocked) {
           state.isAwayFromTab = false;
         }
       }
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          handleTabLeave();
+          registerViolation('tab_leave');
         } else {
           handleTabReturn();
+          setTimeout(() => checkScreenIntegrity({ isInitialCheck: false }), 250);
         }
       });
 
       window.addEventListener('blur', () => {
-        handleTabLeave();
+        registerViolation('focus_loss');
       });
 
       window.addEventListener('focus', () => {
         handleTabReturn();
+        setTimeout(() => checkScreenIntegrity({ isInitialCheck: false }), 250);
+      });
+
+      window.addEventListener('pagehide', () => {
+        registerViolation('tab_leave');
+      });
+
+      const handleViewportResize = () => {
+        if (!state.examStarted || state.submitted) return;
+        const curOrient = getDeviceOrientation();
+        if (curOrient !== state.lastKnownOrientation) {
+          state.lastKnownOrientation = curOrient;
+          state.lastOrientationChangeTime = Date.now();
+          setTimeout(() => checkScreenIntegrity({ isInitialCheck: false }), 900);
+          return;
+        }
+        checkScreenIntegrity({ isInitialCheck: false });
+      };
+
+      window.addEventListener('resize', handleViewportResize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize);
+      }
+
+      window.addEventListener('orientationchange', () => {
+        state.lastOrientationChangeTime = Date.now();
+        state.lastKnownOrientation = getDeviceOrientation();
+        setTimeout(() => checkScreenIntegrity({ isInitialCheck: false }), 900);
+      });
+
+      const handleFullscreenChange = () => {
+        if (isFullscreenActive()) {
+          state.hasEnteredFullscreen = true;
+          return;
+        }
+        if (!state.examStarted || state.submitted) return;
+        if (state.suppressFullscreenViolation || isTeacherModalOpen()) return;
+        if (!state.hasEnteredFullscreen) return;
+
+        // Đợi 120ms xem nguyên nhân thoát toàn màn hình có phải là chia đôi màn hình không
+        setTimeout(() => {
+          if (!state.examStarted || state.submitted || isFullscreenActive() || isTeacherModalOpen()) return;
+          const splitCheck = detectSplitScreen();
+          if (splitCheck.isSplit) {
+            registerViolation('split_screen');
+          } else {
+            registerViolation('fullscreen_exit');
+          }
+        }, 120);
+      };
+
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+      // Chặn sao chép / menu ngữ cảnh trong khu vực đề thi để tránh copy câu hỏi sang ứng dụng khác
+      ['copy', 'cut', 'contextmenu'].forEach(evtName => {
+        document.addEventListener(evtName, (e) => {
+          if (!state.examStarted || state.submitted || isTeacherModalOpen()) return;
+          const sec = document.getElementById('section-exam-questions');
+          if (sec && sec.contains(e.target)) {
+            e.preventDefault();
+            showToast('Không được sao chép nội dung đề kiểm tra trong lúc làm bài!', 'warning');
+          }
+        });
       });
 
       // =========================================================================
@@ -2583,10 +3154,11 @@
           }).join('');
           return `C${q.id}${origTag}:${str}`;
         }).join(' ');
+        const violationDetail = state.violationLog.length > 0 ? ` [${state.violationLog.join('; ')}]` : '';
         const violationInfo = state.tabLeaveCount > 0
           ? (state.submitReason === 'tab_violation'
-              ? ` | Rời tab: ${state.tabLeaveCount} lần - Tự nộp`
-              : ` | Rời tab: ${state.tabLeaveCount} lần`)
+              ? ` | Vi phạm: ${state.tabLeaveCount} lần${violationDetail} - Tự nộp`
+              : ` | Vi phạm: ${state.tabLeaveCount} lần${violationDetail}`)
           : '';
         return `[Mã đề ${state.examCode} | Đã trộn${violationInfo}] ${p1} | ${p2}`;
       }
@@ -2618,11 +3190,19 @@
         if (!state.examStarted || state.submitted) return;
         state.submitted = true;
         state.submitReason = reason;
+        state.isViolationLocked = false;
         stopTimer();
+        stopProctorWatchdog();
+        setExamShield(false);
+        setExamCopyProtection(false);
+        exitFullscreenSafe();
         updateTimerUI();
 
+        const violationReasonsText = state.violationLog.length > 0
+          ? `: ${Array.from(new Set(state.violationLog)).join(', ')}`
+          : '';
         const submitReasonLabel = reason === 'tab_violation'
-          ? `Tự nộp (rời tab ${MAX_TAB_LEAVES} lần)`
+          ? `Tự nộp (vi phạm ${MAX_TAB_LEAVES} lần${violationReasonsText})`
           : reason === 'timeout'
             ? 'Hết giờ'
             : 'Thủ công';
@@ -2677,8 +3257,8 @@
         document.getElementById('result-p2-pts').textContent = `${part2Points.toFixed(2)} / 2.00 điểm`;
         const tabMeta = state.tabLeaveCount > 0
           ? (reason === 'tab_violation'
-              ? ` • Rời tab: ${state.tabLeaveCount} lần (Tự động nộp bài)`
-              : ` • Rời tab: ${state.tabLeaveCount} lần`)
+              ? ` • Vi phạm: ${state.tabLeaveCount} lần${violationReasonsText} (Tự động nộp bài)`
+              : ` • Vi phạm: ${state.tabLeaveCount} lần${violationReasonsText}`)
           : '';
         document.getElementById('result-meta').textContent =
           `Học sinh: ${state.studentName} (STT ${state.studentStt} - ${state.studentClass}) • Mã đề: ${state.examCode} (Đã trộn) • Thời gian làm: ${durationText} • Nộp lúc: ${submittedAt}${tabMeta}`;
@@ -2686,7 +3266,7 @@
         const headlineEl = document.getElementById('result-headline');
         let headline = 'Hoàn thành bài kiểm tra! Hãy xem kết quả đúng/sai của từng câu bên dưới.';
         if (reason === 'tab_violation') {
-          headline = `Hệ thống đã TỰ ĐỘNG NỘP BÀI do bạn rời khỏi tab ${MAX_TAB_LEAVES} lần!`;
+          headline = `Hệ thống đã TỰ ĐỘNG NỘP BÀI do bạn vi phạm quy chế ${MAX_TAB_LEAVES} lần!`;
           headlineEl.className = 'text-xl sm:text-2xl font-extrabold text-rose-600';
         } else {
           headlineEl.className = 'text-xl sm:text-2xl font-extrabold text-strong';
@@ -2716,16 +3296,24 @@
           22: { a: null, b: null, c: null, d: null }
         };
         stopTimer();
+        stopProctorWatchdog();
         state.timeLeft = TOTAL_TIME_SECONDS;
         state.examStarted = restartClock;
         state.submitted = false;
         state.activeQuestionId = 1;
         state.tabLeaveCount = 0;
+        state.violationLog = [];
         state.isAwayFromTab = false;
+        state.isViolationLocked = false;
+        state.isSplitScreenActive = false;
+        state.activeViolationReason = null;
+        state.hasEnteredFullscreen = isFullscreenActive();
         state.lastTabLeaveTime = 0;
         state.examStartTimestamp = restartClock ? Date.now() : 0;
         state.submitReason = 'manual';
 
+        setExamShield(false);
+        setExamCopyProtection(restartClock);
         modalTabWarning.classList.add('hidden');
         modalConfirmSubmit.classList.add('hidden');
         document.getElementById('result-banner').classList.add('hidden');
@@ -2736,18 +3324,26 @@
         setExamFilter('all');
         renderQuestionGrid();
         updateTimerUI();
-        if (restartClock) startTimer();
+        if (restartClock) {
+          startTimer();
+          startProctorWatchdog();
+        }
       }
 
       document.getElementById('btn-retake').addEventListener('click', () => {
         const nextCode = assignRandomExam(state.examCode);
         resetExamState(true);
+        enterFullscreenSafe();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(`Đã tạo lượt làm bài mới với Mã đề ${nextCode} (đã trộn câu & đáp án). Đồng hồ 20 phút đã bắt đầu!`, 'info');
       });
 
       document.getElementById('btn-switch-student').addEventListener('click', () => {
         stopTimer();
+        stopProctorWatchdog();
+        setExamShield(false);
+        setExamCopyProtection(false);
+        exitFullscreenSafe();
         state.examStarted = false;
         inputName.value = '';
         inputClass.value = '';
@@ -2767,6 +3363,7 @@
       const teacherAuthError = document.getElementById('teacher-auth-error');
 
       function openTeacherModal() {
+        exitFullscreenSafe();
         modalTeacher.classList.remove('hidden');
         teacherAuthError.classList.add('hidden');
         if (state.teacherUnlocked) {
@@ -2915,7 +3512,7 @@
           return;
         }
 
-        const headers = ['STT', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm (Thang 10)', 'Số câu đúng Phần I (/20)', 'Số ý đúng Phần II (/8)', 'Thời gian làm bài', 'Số lần rời tab', 'Hình thức nộp', 'Thời điểm nộp bài', 'Chi tiết đáp án'];
+        const headers = ['STT', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm (Thang 10)', 'Số câu đúng Phần I (/20)', 'Số ý đúng Phần II (/8)', 'Thời gian làm bài', 'Số lần vi phạm', 'Hình thức nộp', 'Thời điểm nộp bài', 'Chi tiết đáp án'];
         const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
         const rows = records.map((r, i) => [
