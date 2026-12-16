@@ -142,24 +142,6 @@
       color: #ffffff;
     }
 
-    /* Review Feedback States */
-    .option-tile.review-correct {
-      background-color: #eef9f1;
-      border-color: #2f9e5b;
-    }
-    .option-tile.review-correct .opt-badge {
-      background-color: #2f9e5b;
-      color: #ffffff;
-    }
-    .option-tile.review-wrong {
-      background-color: #fdf0f3;
-      border-color: #d6456b;
-    }
-    .option-tile.review-wrong .opt-badge {
-      background-color: #d6456b;
-      color: #ffffff;
-    }
-
     /* True/False Toggle Buttons */
     .tf-btn {
       background-color: var(--bg-page);
@@ -175,18 +157,6 @@
       background-color: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
-      font-weight: 700;
-    }
-    .tf-btn.tf-review-correct {
-      background-color: #2f9e5b;
-      color: #ffffff;
-      border-color: #2f9e5b;
-      font-weight: 700;
-    }
-    .tf-btn.tf-review-wrong {
-      background-color: #d6456b;
-      color: #ffffff;
-      border-color: #d6456b;
       font-weight: 700;
     }
 
@@ -214,18 +184,6 @@
     .q-cell.active-q {
       border-color: var(--text-strong);
       transform: scale(1.06);
-    }
-    .q-cell.review-right {
-      background-color: #d9f3e3;
-      border-color: #2f9e5b;
-      color: #1c6b3b;
-      font-weight: 700;
-    }
-    .q-cell.review-incorrect {
-      background-color: #fce2e8;
-      border-color: #d6456b;
-      color: #9e2244;
-      font-weight: 700;
     }
 
     /* Crisp Physics Formula Formatting */
@@ -363,7 +321,6 @@
             <input
               id="input-name"
               type="text"
-              placeholder="Ví dụ: Nguyễn Minh Anh"
               autocomplete="name"
               class="w-full px-4 py-3 rounded-xl bg-page text-main placeholder-gray-500 border-2 border-transparent focus:border-primary focus:bg-card focus:outline-none transition font-medium"
             />
@@ -377,7 +334,6 @@
               <input
                 id="input-class"
                 type="text"
-                placeholder="VD: 11A1"
                 class="w-full px-4 py-3 rounded-xl bg-page text-main placeholder-gray-500 border-2 border-transparent focus:border-primary focus:bg-card focus:outline-none transition font-medium"
               />
             </div>
@@ -522,38 +478,33 @@
       <!-- ==================== 1. NỘI DUNG BÀI KIỂM TRA ==================== -->
       <section id="section-exam-questions" class="scroll-mt-24 space-y-5">
 
-        <!-- Result Summary Banner (shown only after submission) -->
+        <!-- Submission Confirmation Banner (shown only after submission; hides score & right/wrong results) -->
         <div id="result-banner" class="hidden bg-card rounded-2xl p-5 sm:p-6 card-shadow border-2 border-primary space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-accent text-strong mb-2">
-                KẾT QUẢ BÀI KIỂM TRA
+                ĐÃ NỘP BÀI KIỂM TRA
               </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-strong" id="result-headline">Chúc mừng bạn đã hoàn thành bài thi!</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-strong" id="result-headline">Bạn đã nộp bài kiểm tra thành công!</h2>
               <p class="text-xs sm:text-sm text-main opacity-80 mt-1" id="result-meta">---</p>
             </div>
-            <div class="bg-soft rounded-2xl px-6 py-4 text-center border-2 border-primary shrink-0">
-              <div class="text-xs font-bold uppercase tracking-wider text-strong opacity-75">Điểm tổng kết</div>
-              <div id="result-score" class="text-4xl font-extrabold text-strong mt-0.5">0.00</div>
-              <div class="text-xs font-semibold text-strong opacity-75">Thang điểm 10</div>
+            <div class="bg-soft rounded-2xl px-5 py-3.5 text-center border-2 border-primary shrink-0">
+              <div class="text-xs font-bold uppercase tracking-wider text-strong opacity-75">Trạng thái</div>
+              <div class="text-lg font-extrabold text-strong mt-0.5">Đã ghi nhận</div>
+              <div id="result-answered" class="text-xs font-semibold text-strong opacity-80 mt-0.5">Đã làm: 0 / 22 câu</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-page rounded-xl p-3.5">
-              <div class="text-xs font-semibold text-main opacity-75">Phần I (Trắc nghiệm)</div>
-              <div id="result-p1" class="text-lg font-extrabold text-strong mt-0.5">0 / 20 câu</div>
-              <div id="result-p1-pts" class="text-xs font-medium text-strong opacity-80">0.00 / 8.00 điểm</div>
-            </div>
-            <div class="bg-page rounded-xl p-3.5">
-              <div class="text-xs font-semibold text-main opacity-75">Phần II (Đúng / Sai)</div>
-              <div id="result-p2" class="text-lg font-extrabold text-strong mt-0.5">0 / 8 ý</div>
-              <div id="result-p2-pts" class="text-xs font-medium text-strong opacity-80">0.00 / 2.00 điểm</div>
+              <div class="text-xs font-semibold text-main opacity-75">Thông báo</div>
+              <div class="text-sm font-bold text-strong mt-1">Bài làm của bạn đã được khóa và lưu lại</div>
+              <div class="text-[11px] text-main opacity-75 mt-0.5">Kết quả và điểm số sẽ do giáo viên thông báo sau.</div>
             </div>
             <div class="bg-page rounded-xl p-3.5">
               <div class="text-xs font-semibold text-main opacity-75">Đồng bộ dữ liệu</div>
               <div id="result-sync-status" class="text-sm font-bold text-strong mt-1">Đã lưu vào bộ nhớ máy</div>
-              <div class="text-[11px] text-main opacity-75 mt-0.5">Giáo viên có thể xuất Excel/CSV</div>
+              <div class="text-[11px] text-main opacity-75 mt-0.5">Hệ thống tự động gửi bài làm về cho giáo viên</div>
             </div>
           </div>
         </div>
@@ -833,7 +784,7 @@
             <input
               id="teacher-search-input"
               type="text"
-              placeholder="Lọc theo họ tên, lớp hoặc mã đề (VD: 11A1, 105)..."
+              placeholder="Lọc theo họ tên, lớp hoặc mã đề..."
               class="px-3.5 py-2 rounded-xl bg-page text-xs font-medium text-main border border-transparent focus:border-primary focus:bg-card focus:outline-none w-full sm:w-64"
             />
             <div class="flex flex-wrap items-center gap-2">
@@ -893,7 +844,7 @@
               <input
                 id="sheets-url-input"
                 type="url"
-                placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                placeholder="Dán đường dẫn Web App Google Apps Script..."
                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-card text-xs font-medium text-main border border-primary focus:outline-none"
               />
               <button id="btn-save-sheets-url" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-xs shrink-0">
@@ -907,7 +858,7 @@
             <h4 class="text-sm font-extrabold text-strong">Hướng dẫn tạo Google Apps Script (3 bước đơn giản)</h4>
             <ol class="list-decimal list-inside text-xs text-main space-y-2 leading-relaxed">
               <li>
-                Mở <strong>Google Sheets</strong>, tạo một bảng tính mới (ví dụ: <em>BangDiem_VatLy11</em>). Trên thanh menu chọn <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.
+                Mở <strong>Google Sheets</strong>, tạo một bảng tính mới. Trên thanh menu chọn <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.
               </li>
               <li>
                 Xóa toàn bộ mã mẫu trong khung soạn thảo, dán đoạn mã Apps Script bên dưới vào và nhấn <strong>Lưu (Ctrl + S)</strong>.
@@ -2147,7 +2098,7 @@
           tag: 'Chuyển ứng dụng / Cửa sổ nổi',
           shortLabel: 'Mất tiêu điểm',
           title: 'Phát hiện tương tác ngoài cửa sổ làm bài',
-          message: 'Hệ thống phát hiện bạn vừa chạm sang ứng dụng khác, cửa sổ nổi (Messenger/ChatGPT/Ghi chú...) hoặc thanh hệ thống. Vui lòng đóng cửa sổ phụ và tập trung làm bài!',
+          message: 'Hệ thống phát hiện bạn vừa chạm sang ứng dụng khác, cửa sổ nổi hoặc thanh hệ thống. Vui lòng đóng cửa sổ phụ và tập trung làm bài!',
           btnText: 'Tôi đã hiểu, tiếp tục làm bài'
         },
         tab_leave: {
@@ -2421,10 +2372,10 @@
           badge.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-700';
           badge.textContent = `Đã vi phạm ${state.tabLeaveCount} / ${MAX_TAB_LEAVES} lần`;
           const summaryReasons = state.violationLog.length > 0 ? ` (${state.violationLog.join(', ')})` : '';
-          message.textContent = `Bạn đã vi phạm quy chế chống gian lận ${MAX_TAB_LEAVES} lần${summaryReasons}. Hệ thống đã tự động khóa bài và nộp kết quả hiện tại của bạn.`;
+          message.textContent = `Bạn đã vi phạm quy chế chống gian lận ${MAX_TAB_LEAVES} lần${summaryReasons}. Hệ thống đã tự động khóa bài và nộp bài làm hiện tại của bạn.`;
           detail.className = 'bg-rose-50 border border-rose-300 rounded-xl p-3.5 text-xs font-semibold text-rose-800 leading-relaxed';
           detail.textContent = 'Số lần vi phạm, lý do vi phạm và hình thức tự nộp bài đã được ghi nhận vào bảng điểm gửi cho giáo viên.';
-          btn.textContent = 'Xem kết quả bài làm';
+          btn.textContent = 'Đóng thông báo';
           btn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold w-full py-3 rounded-xl text-sm transition';
         } else if (reasonType === 'pre_split') {
           state.isViolationLocked = true;
@@ -2764,7 +2715,7 @@
             state.timeLeft = 0;
             updateTimerUI();
             stopTimer();
-            showToast('Hết thời gian làm bài! Hệ thống đang tự động chấm điểm.', 'warning');
+            showToast('Hết thời gian làm bài! Hệ thống đang tự động nộp bài.', 'warning');
             gradeAndSubmitExam('timeout');
           }
         }, 1000);
@@ -2825,10 +2776,7 @@
           btn.type = 'button';
           btn.textContent = q.id;
           let cls = 'q-cell h-9 rounded-lg text-xs font-semibold flex items-center justify-center';
-          if (state.submitted) {
-            const isRight = state.answersPart1[q.id] === q.correct;
-            cls += isRight ? ' review-right' : ' review-incorrect';
-          } else if (state.answersPart1[q.id] !== undefined) {
+          if (state.answersPart1[q.id] !== undefined) {
             cls += ' answered';
           }
           if (state.activeQuestionId === q.id) cls += ' active-q';
@@ -2843,15 +2791,9 @@
           btn.type = 'button';
           const cnt = getPart2AnsweredCount(q.id);
           let cls = 'q-cell h-10 rounded-lg text-xs font-semibold flex items-center justify-center gap-1';
-          if (state.submitted) {
-            const rightCount = q.statements.filter(st => state.answersPart2[q.id][st.key] === st.correct).length;
-            cls += rightCount === 4 ? ' review-right' : ' review-incorrect';
-            btn.textContent = `Câu ${q.id} (${rightCount}/4)`;
-          } else {
-            if (cnt === 4) cls += ' answered';
-            else if (cnt > 0) cls += ' partial';
-            btn.textContent = `Câu ${q.id} (${cnt}/4)`;
-          }
+          if (cnt === 4) cls += ' answered';
+          else if (cnt > 0) cls += ' partial';
+          btn.textContent = `Câu ${q.id} (${cnt}/4)`;
           if (state.activeQuestionId === q.id) cls += ' active-q';
           btn.className = cls;
           btn.addEventListener('click', () => jumpToQuestion(q.id));
@@ -2927,25 +2869,16 @@
         filteredP1.forEach(q => {
           visibleCount++;
           const userAns = state.answersPart1[q.id];
-          const isRight = state.submitted && userAns === q.correct;
 
           const card = document.createElement('article');
           card.id = `question-card-${q.id}`;
           card.className = 'bg-card rounded-2xl p-5 card-shadow space-y-4 border border-transparent transition';
-
-          let statusBadge = '';
-          if (state.submitted) {
-            statusBadge = isRight
-              ? '<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#d9f3e3] text-[#1c6b3b]">✓ Đúng (+0,4đ)</span>'
-              : '<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#fce2e8] text-[#9e2244]">✕ Sai (0đ)</span>';
-          }
 
           card.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="px-3 py-1 rounded-lg bg-primary text-strong text-xs font-extrabold">Câu ${q.id}</span>
               </div>
-              ${statusBadge}
             </div>
             <p class="text-sm sm:text-[15px] font-semibold text-strong leading-relaxed">${q.question}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-options-for="${q.id}"></div>
@@ -2958,10 +2891,8 @@
             let cls = 'option-tile w-full text-left p-3.5 rounded-xl flex items-center gap-3 text-sm font-medium';
             if (state.submitted) {
               cls += ' option-locked cursor-default';
-              if (idx === userAns) {
-                cls += (userAns === q.correct) ? ' review-correct' : ' review-wrong';
-              }
-            } else if (userAns === idx) {
+            }
+            if (userAns === idx) {
               cls += ' selected';
             }
             btn.className = cls;
@@ -3009,19 +2940,11 @@
           card.id = `question-card-${q.id}`;
           card.className = 'bg-card rounded-2xl p-5 card-shadow space-y-4';
 
-          let p2Status = '';
-          if (state.submitted) {
-            const rc = q.statements.filter(st => state.answersPart2[q.id][st.key] === st.correct).length;
-            const pts = calcPart2QuestionPoints(rc);
-            p2Status = `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-soft text-strong">Đúng ${rc}/4 ý (+${pts.toFixed(2)}đ)</span>`;
-          }
-
           card.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="px-3 py-1 rounded-lg bg-primary text-strong text-xs font-extrabold">Câu ${q.id}</span>
               </div>
-              ${p2Status}
             </div>
             <div class="bg-soft bg-opacity-60 rounded-xl p-4 text-sm font-semibold text-strong leading-relaxed">
               ${q.stem}
@@ -3052,10 +2975,9 @@
               b.disabled = state.submitted;
               let bCls = 'tf-btn px-4 py-2 rounded-lg text-xs font-bold min-w-[74px]';
               if (state.submitted) {
-                if (val === boolVal) {
-                  bCls += (val === st.correct) ? ' tf-review-correct' : ' tf-review-wrong';
-                }
-              } else if (val === boolVal) {
+                bCls += ' cursor-default';
+              }
+              if (val === boolVal) {
                 bCls += ' tf-selected';
               }
               b.className = bCls;
@@ -3072,21 +2994,6 @@
             topRow.appendChild(textDiv);
             topRow.appendChild(btnGroup);
             row.appendChild(topRow);
-
-            if (state.submitted) {
-              const statusLine = document.createElement('div');
-              if (val === null) {
-                statusLine.className = 'text-xs px-3 py-1.5 rounded-lg font-bold bg-page text-main opacity-80';
-                statusLine.textContent = '— Chưa chọn (0đ)';
-              } else if (val === st.correct) {
-                statusLine.className = 'text-xs px-3 py-1.5 rounded-lg font-bold bg-[#eef9f1] text-[#1c6b3b]';
-                statusLine.textContent = '✓ Đúng (+0,25đ)';
-              } else {
-                statusLine.className = 'text-xs px-3 py-1.5 rounded-lg font-bold bg-[#fdf0f3] text-[#9e2244]';
-                statusLine.textContent = '✕ Sai (0đ)';
-              }
-              row.appendChild(statusLine);
-            }
 
             stWrap.appendChild(row);
           });
@@ -3119,7 +3026,7 @@
         const answered = getTotalAnsweredQuestions();
         const unanswered = 22 - answered;
         document.getElementById('confirm-submit-text').textContent =
-          `Bạn đã hoàn thành ${answered}/22 câu hỏi. Sau khi nộp bài, hệ thống sẽ chấm điểm tự động và hiển thị kết quả đúng/sai của từng câu.`;
+          `Bạn đã hoàn thành ${answered}/22 câu hỏi. Sau khi nộp bài, hệ thống sẽ khóa bài làm và gửi kết quả về cho giáo viên.`;
 
         const warn = document.getElementById('confirm-unanswered-warning');
         if (unanswered > 0) {
@@ -3170,7 +3077,7 @@
           syncEl.textContent = 'Đã lưu cục bộ (chưa gắn Google Sheet)';
           return;
         }
-        syncEl.textContent = 'Đang gửi điểm về Google Sheets...';
+        syncEl.textContent = 'Đang gửi bài làm về Google Sheets...';
         try {
           await fetch(url, {
             method: 'POST',
@@ -3178,11 +3085,11 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(record)
           });
-          syncEl.textContent = 'Đã gửi tự động về Google Sheets ✓';
-          showToast('Đã đồng bộ điểm về Google Sheets của giáo viên!', 'success');
+          syncEl.textContent = 'Đã gửi bài làm về Google Sheets ✓';
+          showToast('Đã gửi bài làm về Google Sheets của giáo viên!', 'success');
         } catch (err) {
           syncEl.textContent = 'Đã lưu cục bộ (lỗi gửi Google Sheets)';
-          showToast('Không thể gửi lên Google Sheets, kết quả đã lưu trên máy.', 'warning');
+          showToast('Không thể gửi lên Google Sheets, bài làm đã lưu trên máy.', 'warning');
         }
       }
 
@@ -3249,12 +3156,12 @@
         existing.unshift(record);
         safeSetStorage(STORAGE_RECORDS_KEY, existing);
 
-        // Update UI
-        document.getElementById('result-score').textContent = totalScore.toFixed(2);
-        document.getElementById('result-p1').textContent = `${part1Correct} / 20 câu`;
-        document.getElementById('result-p1-pts').textContent = `${part1Points.toFixed(2)} / 8.00 điểm`;
-        document.getElementById('result-p2').textContent = `${part2CorrectItems} / 8 ý`;
-        document.getElementById('result-p2-pts').textContent = `${part2Points.toFixed(2)} / 2.00 điểm`;
+        // Update UI (hide score and right/wrong results from students)
+        const answeredTotal = getTotalAnsweredQuestions();
+        const resultAnsweredEl = document.getElementById('result-answered');
+        if (resultAnsweredEl) {
+          resultAnsweredEl.textContent = `Đã làm: ${answeredTotal} / 22 câu`;
+        }
         const tabMeta = state.tabLeaveCount > 0
           ? (reason === 'tab_violation'
               ? ` • Vi phạm: ${state.tabLeaveCount} lần${violationReasonsText} (Tự động nộp bài)`
@@ -3264,16 +3171,15 @@
           `Học sinh: ${state.studentName} (STT ${state.studentStt} - ${state.studentClass}) • Mã đề: ${state.examCode} (Đã trộn) • Thời gian làm: ${durationText} • Nộp lúc: ${submittedAt}${tabMeta}`;
 
         const headlineEl = document.getElementById('result-headline');
-        let headline = 'Hoàn thành bài kiểm tra! Hãy xem kết quả đúng/sai của từng câu bên dưới.';
+        let headline = 'Bạn đã nộp bài kiểm tra thành công!';
         if (reason === 'tab_violation') {
           headline = `Hệ thống đã TỰ ĐỘNG NỘP BÀI do bạn vi phạm quy chế ${MAX_TAB_LEAVES} lần!`;
           headlineEl.className = 'text-xl sm:text-2xl font-extrabold text-rose-600';
         } else {
           headlineEl.className = 'text-xl sm:text-2xl font-extrabold text-strong';
-          if (reason === 'timeout') headline = 'Hết thời gian làm bài! Hệ thống đã tự động chấm điểm.';
-          else if (totalScore >= 9) headline = 'Xuất sắc! Bạn nắm rất vững kiến thức Vật lý 11.';
-          else if (totalScore >= 8) headline = 'Rất tốt! Bạn đạt kết quả loại Giỏi.';
-          else if (totalScore >= 6.5) headline = 'Khá tốt! Hãy ôn thêm các câu sai bên dưới nhé.';
+          if (reason === 'timeout') {
+            headline = 'Hết thời gian làm bài! Hệ thống đã tự động nộp bài của bạn.';
+          }
         }
         headlineEl.textContent = headline;
 
